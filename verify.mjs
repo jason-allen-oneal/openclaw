@@ -48,7 +48,7 @@ function run(label,target,candidate,override) {
   fs.symlinkSync(target,slot,'junction');
   assert.equal(fs.realpathSync(slot),fs.realpathSync(target));
   const trace=path.join(root,label+'.jsonl');
-  const caseEnv={...env,PATH:[...(candidate?[patched]:[]),portable,system,env.SystemRoot].join(';'),PROOF_TRACE:trace,NODE_OPTIONS:'--require="'+observe+'"'};
+  const caseEnv={...env,PATH:[...(candidate?[patched]:[]),portable,system,env.SystemRoot].join(';'),PROOF_TRACE:trace,NODE_OPTIONS:'--require="'+observe.replaceAll('\\','/')+'"'};
   if(override) caseEnv.npm_config_prefix=override;
   const proc=spawnSync(cmd,['/d','/s','/c','call "'+shim+'" update status --json --timeout 3'],{env:caseEnv,cwd,encoding:'utf8',windowsVerbatimArguments:true,timeout:120000});
   const records=fs.existsSync(trace)?fs.readFileSync(trace,'utf8').trim().split('\n').map(JSON.parse):[];
