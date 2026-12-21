@@ -28,6 +28,7 @@ const env = {
   CI:'true',npm_config_offline:'true',npm_config_fetch_retries:'0',
   PATHEXT:'.COM;.EXE;.BAT;.CMD'
 };
+assert.equal(resident,path.join(env.OPENCLAW_STATE_DIR,'git-install'),'Managed slot must be under the configured state directory');
 const initFile=path.join(root,'launcher.mjs');
 const writer=new URL('file:///' + path.join(baseRoot,'src','update','launcher.ts').replaceAll('\\','/')).href;
 fs.writeFileSync(initFile,"import {writeLauncher} from "+JSON.stringify(writer)+";\nconsole.log(await writeLauncher(process.argv[2]));\n");
@@ -71,11 +72,15 @@ function run(label,target,candidate,override) {
   return summary;
 }
 const a=run('base',baseRoot,true);
-assert.deepEqual([a.versions,a.retries,a.npmPrefix,a.packageManager,a.warning],[['v26.12.1'],0,'<portable>','npm',true]);
 const b=run('head',headRoot,true);
-assert.deepEqual([b.versions,b.retries,b.marked,b.inheritedPrefix,b.npmPrefix,b.packageManager,b.warning],[['v26.12.1','v26.15.1'],1,true,'<portable>','<portable>','npm',false]);
 const c=run('head-fallback',headRoot,false);
-assert.deepEqual([c.versions,c.retries,c.npmPrefix,c.packageManager,c.warning],[['v26.12.1'],0,'<portable>','npm',true]);
 const d=run('head-explicit-prefix',headRoot,true,patched);
+assert.deepEqual([a.versions,a.retries,a.npmPrefix,a.packageManager,a.warning],[['v26.12.1'],0,'<portable>','npm',true]);
+assert.deepEqual([b.versions,b.retries,b.marked,b.inheritedPrefix,b.npmPrefix,b.packageManager,b.warning],[['v26.12.1','v26.15.1'],1,true,'<portable>','<portable>','npm',false]);
+assert.deepEqual([c.versions,c.retries,c.npmPrefix,c.packageManager,c.warning],[['v26.12.1'],0,'<portable>','npm',true]);
 assert.deepEqual([d.versions,d.retries,d.inheritedPrefix,d.npmPrefix,d.warning],[['v26.12.1','v26.15.1'],1,'<patched>','<patched>',false]);
+for (const result of [a,b,c,d]) {
+  assert.equal((result.stderr.match(/openclaw: Retrying with /g)??[]).length,result.retries,result.label+' runtime replacements');
+  assert.equal(result.installKind,'package');
+}
 console.log('All native Windows behavior assertions passed. Original install files unchanged.');

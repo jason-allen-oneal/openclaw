@@ -27,7 +27,7 @@ $env:PATH = "$patched;$env:PATH"
 $env:NODE_OPTIONS = '--max-old-space-size=5120'
 $env:COREPACK_ENABLE_DOWNLOAD_PROMPT = '0'
 $env:GIT_TERMINAL_PROMPT = '0'
-$resident = Join-Path $root 'resident'
+$resident = Join-Path $root 'home\state\git-install'
 $releases = Join-Path $resident 'releases'
 $src = Join-Path $root 'source'
 New-Item -ItemType Directory $releases -Force | Out-Null
