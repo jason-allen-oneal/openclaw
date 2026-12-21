@@ -1,0 +1,17 @@
+name: Native Windows proof for OpenClaw 229615
+on:
+  push:
+    branches: [proof/windows-229615-0d4babc]
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Compare exact base and head through cmd.exe
+        shell: pwsh
+        run: ./run.ps1
